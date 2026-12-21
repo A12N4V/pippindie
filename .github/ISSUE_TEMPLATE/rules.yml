@@ -1,0 +1,34 @@
+name: Rules / balance
+description: Change how the game plays.
+title: "rules: "
+labels: ["kind: rules", "status: needs triage"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [board, dice, bot, ui, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed rule
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What it fixes
+      placeholder: Going first wins too often, 6s are too safe…
+  - type: checkboxes
+    id: tested
+    attributes:
+      label: Playtest
+      options:
+        - label: I tried it in a few games
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size (a guess is fine)
+      options: [tiny, small, large, not sure]

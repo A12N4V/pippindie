@@ -1,0 +1,28 @@
+name: Design
+description: How it looks or feels.
+title: "design: "
+labels: ["kind: design", "status: needs triage"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [board, dice, bot, ui, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What to change
+    validations:
+      required: true
+  - type: textarea
+    id: ref
+    attributes:
+      label: Screenshot or reference
+      description: Drag an image in here.
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size (a guess is fine)
+      options: [tiny, small, large, not sure]

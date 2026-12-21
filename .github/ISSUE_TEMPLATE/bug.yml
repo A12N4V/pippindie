@@ -1,0 +1,33 @@
+name: Bug
+description: Something is broken.
+title: "bug: "
+labels: ["kind: bug", "status: needs triage"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [board, dice, bot, ui, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      placeholder: I clicked a tile and…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: input
+    id: env
+    attributes:
+      label: Browser and device
+      placeholder: Safari 18, iPhone
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size (a guess is fine)
+      options: [tiny, small, large, not sure]

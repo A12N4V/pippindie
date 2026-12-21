@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://a12n4v.github.io/pippindie/sitemap.xml
