@@ -119,7 +119,9 @@ body.over #board{opacity:.12}
 #vlist button:hover .vmap i,#vlist button[aria-pressed=true] .vmap i{background:color-mix(in srgb,var(--ink) 12%,var(--bg))}
 .vmap i.a{background:var(--a)!important}.vmap i.b{background:var(--b)!important}
 .vmap i.x{background:repeating-linear-gradient(45deg,var(--mute) 0 1.5px,transparent 1.5px 3px)!important}
-#modes .more{display:block;text-align:center;margin-top:18px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+#vhow{margin:18px 0 0;padding:0 12px 0 32px;width:min(380px,calc(100vw - 48px));display:grid;gap:6px;font-size:14px;line-height:1.4;color:var(--ink);font-weight:500}
+#vhow li::marker{color:var(--mute);font-weight:650}
+#vhow.swap{animation:vhow .25s ease}@keyframes vhow{from{opacity:0;transform:translateY(4px)}}
 #modes .ring{margin:26px auto 0}
 .cell.wall{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--mute) 55%,transparent) 0 2px,transparent 2px 7px);cursor:default}
 #board{grid-template:repeat(var(--n,6),minmax(0,1fr))/repeat(var(--n,6),minmax(0,1fr))}
@@ -200,8 +202,8 @@ main{position:relative;z-index:1}
 <div id="modes" hidden role="dialog" aria-label="Game modes">
   <div>
     <ul id="vlist"></ul>
-    <a class="more" href="strategy/#variants">How each mode plays</a>
-    <button class="ring" id="vok" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <ol id="vhow" aria-live="polite"></ol>
+    <button class="ring" id="vok" aria-label="Play this mode"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
 </div>
 
@@ -228,11 +230,16 @@ main{position:relative;z-index:1}
 const $ = id => document.getElementById(id);
 const PIPS = {1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const VARIANTS = {
-  classic: { name: 'Classic', line: '6 × 6, most tiles wins', n: 6 },
-  five: { name: 'Small board', line: '5 × 5, fast, no ties', n: 5 },
-  chain: { name: 'Chain reaction', line: 'Flipped dice flip their neighbors too', n: 6, chain: true },
-  pips: { name: 'Pip count', line: 'Score the pips you own, not tiles', n: 6, pips: true },
-  walled: { name: 'Walled middle', line: 'The four center tiles are blocked', n: 6, walls: [14, 15, 20, 21] }
+  classic: { name: 'Classic', line: '6 × 6, most tiles wins', n: 6,
+    how: ['Pick one of your two dice and place it on any empty tile', 'Your opponent gets the other die plus a fresh roll', 'Your die flips touching enemy dice it beats; 1 beats 6', 'Fill the board. Most tiles wins, and orange wins ties'] },
+  five: { name: 'Small board', line: '5 × 5, fast, no ties', n: 5,
+    how: ['Play the classic rules on a 5 × 5 board', 'Orange places first and last', 'With 25 tiles there are no ties. Most tiles wins'] },
+  chain: { name: 'Chain reaction', line: 'Flipped dice flip their neighbors too', n: 6, chain: true,
+    how: ['Place and flip as usual', 'Each die you flip then flips its own weaker neighbors, using its own value', 'The chain runs until nothing else flips', 'Most tiles wins, and orange wins ties'] },
+  pips: { name: 'Pip count', line: 'Score the pips you own, not tiles', n: 6, pips: true,
+    how: ['Place and flip as usual', 'At the end, add up the pips on every die you own', 'Most pips wins, and orange wins ties'] },
+  walled: { name: 'Walled middle', line: 'The four center tiles are blocked', n: 6, walls: [14, 15, 20, 21],
+    how: ['The four center tiles are walls, so no one can place there', 'Play the classic rules on the 32 open tiles', 'Most tiles wins, and orange wins ties'] }
 };
 let VID = 'classic', V = VARIANTS.classic, N = 6;
 const R = () => 1 + Math.floor(Math.random() * 6);
@@ -453,8 +460,10 @@ const vmap = id => {
   return `<span class="vmap" style="--n:${n}">` + Array.from({ length: n * n }, (_, i) =>
     `<i class="${v.walls?.includes(i) ? 'x' : seed.includes(i) ? (i % 2 ? 'b' : 'a') : ''}"></i>`).join('') + '</span>';
 };
+let pick = 'classic';
 const drawModes = () => $('vlist').innerHTML = Object.entries(VARIANTS).map(([id, v]) =>
-  `<li><button data-v="${id}" aria-pressed="${id === VID}">${vmap(id)}<span><b>${v.name}</b><small>${v.line}</small></span></button></li>`).join('');
+  `<li><button data-v="${id}" aria-pressed="${id === pick}">${vmap(id)}<span><b>${v.name}</b><small>${v.line}</small></span></button></li>`).join('');
+const showHow = () => { const h = $('vhow'); h.innerHTML = VARIANTS[pick].how.map(t => `<li>${t}</li>`).join(''); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap'); };
 const closeModes = () => { modes.hidden = true; };
 let morphing = false;
 function setVariant(id) {
@@ -472,9 +481,15 @@ function setVariant(id) {
   board.classList.add('out'); tone(220, .12, 'sine', .03);
   setTimeout(go, 300 + N * N * 6);
 }
-$('vary').onclick = () => { drawModes(); modes.hidden = false; modes.querySelector('[aria-pressed=true]').focus(); };
-$('vlist').onclick = e => { const b = e.target.closest('button'); if (b) setVariant(b.dataset.v); };
-$('vok').onclick = closeModes;
+$('vary').onclick = () => { pick = VID; drawModes(); showHow(); modes.hidden = false; modes.querySelector('[aria-pressed=true]').focus(); };
+$('vlist').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v === pick) return setVariant(pick);
+  pick = b.dataset.v;
+  $('vlist').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  showHow();
+};
+$('vok').onclick = () => setVariant(pick);
 modes.onclick = e => { if (e.target === modes) closeModes(); };
 const help = $('help');
 const syncHelp = () => {
